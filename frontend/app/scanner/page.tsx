@@ -46,7 +46,6 @@ function ScannerContent() {
     [includeNetwork]
   );
 
-  // Support deep linking via /scanner?url=... or /scanner?scanId=...
   useEffect(() => {
     const paramUrl = searchParams.get("url");
     const scanId = searchParams.get("scanId");
@@ -70,9 +69,9 @@ function ScannerContent() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">URL Security Scanner</h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Submit any HTTP/HTTPS URL for lexical ML classification, SHAP feature explainability, and passive domain checks.
+        <h1 className="text-2xl font-bold text-slate-900">URL &amp; Website Scanner</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Multi-pillar verification: URL/typosquatting forensics, ML/SHAP scoring, passive HTML content scan, ICANN RDAP age, and TLS check.
         </p>
       </div>
 
@@ -81,60 +80,60 @@ function ScannerContent() {
           e.preventDefault();
           void runScan(urlInput);
         }}
-        className="glass-panel rounded-2xl p-5 space-y-4"
+        className="saas-card rounded-2xl p-5 space-y-4"
       >
         <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="flex flex-1 items-center gap-3 rounded-xl border border-slate-700 bg-slate-950/70 px-4">
-            <Search className="h-4 w-4 shrink-0 text-cyan-400" />
+          <div className="flex flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-[#f8fafc] px-4 focus-within:border-[#8ca214] focus-within:bg-white">
+            <Search className="h-4 w-4 shrink-0 text-slate-400" />
             <input
               type="text"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              placeholder="Enter URL (e.g., https://www.example.com)"
-              className="w-full bg-transparent py-3 text-sm font-mono text-white placeholder-slate-500 outline-none"
+              placeholder="Enter URL (e.g., https://www.amazon.in)"
+              className="w-full bg-transparent py-3 text-sm font-mono text-slate-900 placeholder-slate-400 outline-none"
               aria-label="URL input"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 px-6 py-3 text-sm font-semibold text-slate-950 hover:from-cyan-400 hover:to-sky-400 disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2e3b4e] px-6 py-3 text-sm font-semibold text-white hover:bg-[#232e3d] disabled:opacity-60"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-            {loading ? "Analyzing..." : "Scan URL"}
+            {loading ? "Scanning..." : "Scan Website"}
           </button>
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+        <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
           <input
             type="checkbox"
             checked={includeNetwork}
             onChange={(e) => setIncludeNetwork(e.target.checked)}
-            className="rounded border-slate-600 bg-slate-900 accent-cyan-400"
+            className="rounded border-slate-300 accent-[#748a0d]"
           />
-          Include SSRF-protected passive DNS &amp; TLS certificate inspection (never fetches webpage content)
+          Include SSRF-protected DNS, TLS certificate, ICANN RDAP age &amp; static HTML content checks
         </label>
 
         {error && (
-          <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-200">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
             {error}
           </div>
         )}
       </form>
 
       {loading && (
-        <div className="glass-panel rounded-2xl p-10 text-center space-y-3">
-          <Loader2 className="mx-auto h-8 w-8 animate-spin text-cyan-400" />
-          <p className="text-sm font-medium text-white">Extracting lexical signals &amp; running ML assessment...</p>
-          <p className="text-xs text-slate-400">Checking SSRF guards and configured threat intelligence providers.</p>
+        <div className="saas-card rounded-2xl p-12 text-center space-y-3">
+          <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#748a0d]" />
+          <p className="text-sm font-semibold text-slate-900">Running multi-pillar security inspection...</p>
+          <p className="text-xs text-slate-500">Checking typosquatting, ML/SHAP, TLS chain, ICANN RDAP age, and safe static HTML.</p>
         </div>
       )}
 
       {!loading && result && <ScanResultView result={result} />}
 
       {!loading && !result && !error && (
-        <div className="glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">
-          Enter a URL above to generate an explainable security assessment report.
+        <div className="saas-card rounded-2xl p-12 text-center text-sm text-slate-500">
+          Enter a website URL above to generate an explainable multi-pillar security report.
         </div>
       )}
     </div>
@@ -143,7 +142,7 @@ function ScannerContent() {
 
 export default function ScannerPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-sm text-slate-400">Loading scanner...</div>}>
+    <Suspense fallback={<div className="p-8 text-sm text-slate-500">Loading scanner...</div>}>
       <ScannerContent />
     </Suspense>
   );
