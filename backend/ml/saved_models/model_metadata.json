@@ -1,0 +1,142 @@
+{
+  "model_name": "xgboost",
+  "model_display_name": "Xgboost",
+  "model_version": "1.0.0",
+  "model_file": "phishing_model.joblib",
+  "trained_at": "2026-12-28T07:29:29.427528+00:00",
+  "selection_criterion": "0.45 * F1 + 0.30 * Recall + 0.15 * PR-AUC + 0.10 * Precision (prioritizes phishing detection quality over raw accuracy)",
+  "shap_available": true,
+  "xgboost_available": true,
+  "metrics": {
+    "accuracy": 0.9976,
+    "precision": 0.9992,
+    "recall": 0.99517,
+    "f1_score": 0.99718,
+    "roc_auc": 0.99844,
+    "pr_auc": 0.99881,
+    "false_positive_rate": 0.00059,
+    "false_negative_rate": 0.00483,
+    "selection_score": 0.99703,
+    "confusion_matrix": {
+      "tn": 26954,
+      "fp": 16,
+      "fn": 97,
+      "tp": 20003
+    }
+  },
+  "all_models": {
+    "logistic_regression": {
+      "accuracy": 0.99539,
+      "precision": 0.99885,
+      "recall": 0.99035,
+      "f1_score": 0.99458,
+      "roc_auc": 0.9977,
+      "pr_auc": 0.99825,
+      "false_positive_rate": 0.00085,
+      "false_negative_rate": 0.00965,
+      "selection_score": 0.99429,
+      "confusion_matrix": {
+        "tn": 26947,
+        "fp": 23,
+        "fn": 194,
+        "tp": 19906
+      }
+    },
+    "random_forest": {
+      "accuracy": 0.9976,
+      "precision": 0.99955,
+      "recall": 0.99483,
+      "f1_score": 0.99718,
+      "roc_auc": 0.99853,
+      "pr_auc": 0.99886,
+      "false_positive_rate": 0.00033,
+      "false_negative_rate": 0.00517,
+      "selection_score": 0.99696,
+      "confusion_matrix": {
+        "tn": 26961,
+        "fp": 9,
+        "fn": 104,
+        "tp": 19996
+      }
+    },
+    "hist_gradient_boosting": {
+      "accuracy": 0.99754,
+      "precision": 0.9992,
+      "recall": 0.99502,
+      "f1_score": 0.99711,
+      "roc_auc": 0.99866,
+      "pr_auc": 0.99893,
+      "false_positive_rate": 0.00059,
+      "false_negative_rate": 0.00498,
+      "selection_score": 0.99697,
+      "confusion_matrix": {
+        "tn": 26954,
+        "fp": 16,
+        "fn": 100,
+        "tp": 20000
+      }
+    },
+    "xgboost": {
+      "accuracy": 0.9976,
+      "precision": 0.9992,
+      "recall": 0.99517,
+      "f1_score": 0.99718,
+      "roc_auc": 0.99844,
+      "pr_auc": 0.99881,
+      "false_positive_rate": 0.00059,
+      "false_negative_rate": 0.00483,
+      "selection_score": 0.99703,
+      "confusion_matrix": {
+        "tn": 26954,
+        "fp": 16,
+        "fn": 97,
+        "tp": 20003
+      }
+    }
+  },
+  "top_features": {
+    "path_length": 0.363728,
+    "num_special_chars": 0.322305,
+    "uses_https": 0.288303,
+    "has_risky_tld": 0.005698,
+    "num_dots": 0.003184,
+    "subdomain_to_host_ratio": 0.003013,
+    "num_subdomains": 0.002951,
+    "num_digits": 0.00176,
+    "url_length": 0.001524,
+    "num_path_segments": 0.00135,
+    "num_hostname_digits": 0.001131,
+    "hostname_length": 0.000797,
+    "longest_token_length": 0.000709,
+    "suspicious_keyword_count": 0.000695,
+    "num_hyphens": 0.000578,
+    "num_hostname_hyphens": 0.000575,
+    "digit_ratio": 0.000557,
+    "tld_length": 0.000539,
+    "has_suspicious_keyword_in_host": 0.00028,
+    "hostname_entropy": 0.000201
+  },
+  "feature_count": 32,
+  "train_rows": 188278,
+  "test_rows": 47070,
+  "dataset": {
+    "name": "PhiUSIIL Phishing URL Dataset",
+    "source": "UCI Machine Learning Repository (ID: 967)",
+    "source_url": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+website",
+    "license": "CC BY 4.0",
+    "final_rows": 235348,
+    "class_distribution": {
+      "phishing_1": 100498,
+      "legitimate_0": 134850,
+      "phishing_ratio": 0.427
+    },
+    "split_strategy": "StratifiedGroupKFold (5 folds, fold 0 = test) grouped by registered domain (eTLD+1)",
+    "domain_overlap_count": 0,
+    "url_overlap_count": 0
+  },
+  "classification_thresholds": {
+    "safe_max_risk": 34,
+    "suspicious_max_risk": 64,
+    "phishing_min_risk": 65
+  }
+}
