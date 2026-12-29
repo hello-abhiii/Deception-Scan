@@ -42,6 +42,47 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
+  // Full-bleed Pathio-style marketing navbar on the landing page ("/")
+  if (pathname === "/") {
+    return (
+      <div className="min-h-screen bg-white text-slate-900">
+        <header className="sticky top-0 z-40 border-b border-slate-100/80 bg-white/85 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+            <Link href="/" className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm">
+                <ShieldCheck className="h-4.5 w-4.5" />
+              </div>
+              <span className="text-base font-bold tracking-tight text-slate-900">DeceptionScan</span>
+            </Link>
+
+            <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+              <a href="#features" className="hover:text-slate-900 transition">Features</a>
+              <a href="#how-it-works" className="hover:text-slate-900 transition">How it Works</a>
+              <Link href="/model-performance" className="hover:text-slate-900 transition">ML Metrics</Link>
+              <Link href="/about" className="hover:text-slate-900 transition">Security</Link>
+            </nav>
+
+            <div className="flex items-center gap-3">
+              <Link
+                href="/dashboard"
+                className="hidden sm:inline-flex text-sm font-medium text-slate-700 hover:text-slate-900 transition"
+              >
+                Dashboard
+              </Link>
+              <Link
+                href="/scanner"
+                className="inline-flex items-center rounded-full bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-800 transition shadow-sm"
+              >
+                Scan URL
+              </Link>
+            </div>
+          </div>
+        </header>
+        <main>{children}</main>
+      </div>
+    );
+  }
+
   const renderLink = (item: { href: string; label: string; icon: React.ComponentType<{ className?: string }> }, nested = false) => {
     const Icon = item.icon;
     const active = isActive(item.href);
