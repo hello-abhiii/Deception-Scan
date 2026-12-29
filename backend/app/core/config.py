@@ -40,6 +40,9 @@ class Settings(BaseSettings):
 
     GOOGLE_SAFE_BROWSING_API_KEY: str = ""
     PHISHTANK_API_KEY: str = ""
+    VIRUSTOTAL_API_KEY: str = ""
+    ENABLE_CONTENT_ANALYSIS: bool = True
+    ENABLE_RDAP_LOOKUP: bool = True
     THREAT_INTEL_TIMEOUT_SECONDS: float = 5.0
     THREAT_INTEL_CACHE_TTL_SECONDS: int = 900
 

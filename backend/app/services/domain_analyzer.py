@@ -16,6 +16,8 @@ import ssl
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
+import certifi
+
 from app.core.config import get_settings
 from app.core.security import is_blocked_hostname_literal, is_blocked_ip, resolve_public_ips
 from app.schemas.scan import DomainInfoSchema
@@ -54,7 +56,7 @@ def _inspect_tls(
     Open a minimal TLS handshake directly to the validated public IP (with SNI)
     to inspect the leaf certificate without making an HTTP request.
     """
-    ctx = ssl.create_default_context()
+    ctx = ssl.create_default_context(cafile=certifi.where())
     try:
         with socket.create_connection((target_ip, port), timeout=timeout) as raw_sock:
             raw_sock.settimeout(timeout)

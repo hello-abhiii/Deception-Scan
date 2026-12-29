@@ -53,6 +53,66 @@ class DomainInfoSchema(BaseModel):
     notes: list[str] = Field(default_factory=list)
 
 
+class WhoisInfoSchema(BaseModel):
+    domain: str
+    status: str = "unavailable"  # available | unavailable
+    created_date: str | None = None
+    updated_date: str | None = None
+    expires_date: str | None = None
+    domain_age_days: int | None = None
+    registrar: str | None = None
+    registration_statuses: list[str] = Field(default_factory=list)
+    source: str = "rdap.org"
+    notes: list[str] = Field(default_factory=list)
+
+
+class BrandCheckSchema(BaseModel):
+    is_official_brand_domain: bool = False
+    matched_official_brand: str | None = None
+    impersonated_brand: str | None = None
+    attack_type: str | None = None
+    risk_adjustment: int = 0
+    findings: list[str] = Field(default_factory=list)
+
+
+class ContentAnalysisSchema(BaseModel):
+    status: str = "unavailable"  # analyzed | blocked | unavailable
+    final_url: str | None = None
+    http_status: int | None = None
+    page_title: str | None = None
+    redirect_chain: list[str] = Field(default_factory=list)
+    has_password_field: bool = False
+    has_otp_or_card_field: bool = False
+    external_form_actions: list[str] = Field(default_factory=list)
+    urgency_phrases: list[str] = Field(default_factory=list)
+    sensitive_data_phrases: list[str] = Field(default_factory=list)
+    suspicious_payment_phrases: list[str] = Field(default_factory=list)
+    total_links: int = 0
+    dead_links: int = 0
+    dead_link_ratio: float = 0.0
+    trust_dead_links: int = 0
+    title_brand_mismatch: str | None = None
+    has_meta_refresh: bool = False
+    findings: list[str] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+
+
+class VerificationLinksSchema(BaseModel):
+    icann_lookup: str
+    google_safe_browsing_report: str
+    virustotal_search: str
+    search_engine_verify: str
+
+
+class PillarScoresSchema(BaseModel):
+    url_ml_score: int
+    typosquat_adjustment: int
+    content_score: int
+    domain_age_adjustment: int
+    tls_dns_adjustment: int
+    threat_intel_floor: int | None = None
+
+
 class ScanResultSchema(BaseModel):
     id: int
     submitted_url: str
@@ -71,6 +131,11 @@ class ScanResultSchema(BaseModel):
     recommendations: list[str]
     features: list[FeatureContributionSchema]
     domain_info: DomainInfoSchema
+    whois_info: WhoisInfoSchema | None = None
+    brand_check: BrandCheckSchema | None = None
+    content_analysis: ContentAnalysisSchema | None = None
+    verification_links: VerificationLinksSchema | None = None
+    pillar_scores: PillarScoresSchema | None = None
     threat_intel: list[ThreatIntelResultSchema]
     disclaimer: str
     created_at: datetime

@@ -4,13 +4,17 @@ import type { ScanResult } from "@/types/api";
 import { RiskBadge, RiskScoreBar } from "@/components/RiskBadge";
 import {
   AlertCircle,
+  Calendar,
   CheckCircle2,
   Clock,
   Cpu,
+  ExternalLink,
+  FileSearch,
   Globe,
   Info,
   Lock,
   ShieldAlert,
+  ShieldCheck,
 } from "lucide-react";
 import {
   Bar,
@@ -102,6 +106,191 @@ export function ScanResultView({ result }: { result: ScanResult }) {
           </span>
         </div>
       </div>
+
+      {/* Multi-Pillar Score Breakdown */}
+      {result.pillar_scores && (
+        <div className="glass-panel rounded-2xl p-6">
+          <h3 className="mb-4 text-base font-semibold text-white">Multi-Pillar Risk Breakdown</h3>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 text-xs">
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
+              <p className="text-slate-400">URL / ML Score</p>
+              <p className="mt-1 font-mono text-xl font-bold text-cyan-300">{result.pillar_scores.url_ml_score}</p>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
+              <p className="text-slate-400">Typosquat / Brand</p>
+              <p className={`mt-1 font-mono text-xl font-bold ${result.pillar_scores.typosquat_adjustment > 0 ? "text-rose-300" : "text-emerald-300"}`}>
+                +{result.pillar_scores.typosquat_adjustment}
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
+              <p className="text-slate-400">Content &amp; Behavior</p>
+              <p className={`mt-1 font-mono text-xl font-bold ${result.pillar_scores.content_score > 0 ? "text-amber-300" : "text-emerald-300"}`}>
+                +{result.pillar_scores.content_score}
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
+              <p className="text-slate-400">Domain Age (RDAP)</p>
+              <p
+                className={`mt-1 font-mono text-xl font-bold ${
+                  result.pillar_scores.domain_age_adjustment > 0
+                    ? "text-rose-300"
+                    : result.pillar_scores.domain_age_adjustment < 0
+                    ? "text-emerald-300"
+                    : "text-slate-300"
+                }`}
+              >
+                {result.pillar_scores.domain_age_adjustment > 0
+                  ? `+${result.pillar_scores.domain_age_adjustment}`
+                  : result.pillar_scores.domain_age_adjustment}
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
+              <p className="text-slate-400">TLS / DNS / @</p>
+              <p className={`mt-1 font-mono text-xl font-bold ${result.pillar_scores.tls_dns_adjustment > 0 ? "text-rose-300" : "text-emerald-300"}`}>
+                +{result.pillar_scores.tls_dns_adjustment}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Brand/Typosquat + Domain Age (RDAP) + Safe Content Analysis */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {result.brand_check && (
+          <div className="glass-panel rounded-2xl p-6 space-y-3">
+            <h3 className="flex items-center gap-2 text-base font-semibold text-white">
+              <ShieldCheck className={`h-5 w-5 ${result.brand_check.impersonated_brand ? "text-rose-400" : "text-emerald-400"}`} />
+              URL &amp; Brand Forensics
+            </h3>
+            {result.brand_check.is_official_brand_domain ? (
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+                Official registered domain matched for <strong>{result.brand_check.matched_official_brand}</strong>.
+              </div>
+            ) : result.brand_check.impersonated_brand ? (
+              <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-200">
+                Possible <strong>{result.brand_check.attack_type?.replace(/_/g, " ")}</strong> targeting{" "}
+                <strong>{result.brand_check.impersonated_brand}</strong>.
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400">No typosquatting or brand-impersonation patterns detected against our tracked brand list.</p>
+            )}
+            {result.brand_check.findings.length > 0 && (
+              <ul className="space-y-1 text-xs text-slate-300">
+                {result.brand_check.findings.map((f, i) => (
+                  <li key={i}>• {f}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {result.whois_info && (
+          <div className="glass-panel rounded-2xl p-6 space-y-3">
+            <h3 className="flex items-center gap-2 text-base font-semibold text-white">
+              <Calendar className="h-5 w-5 text-cyan-400" />
+              Domain Age (ICANN RDAP)
+            </h3>
+            {result.whois_info.status === "available" ? (
+              <div className="space-y-2 text-xs">
+                <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                  <p className="text-slate-400">Estimated Age</p>
+                  <p className="mt-0.5 font-mono text-lg font-bold text-white">
+                    {result.whois_info.domain_age_days !== null
+                      ? result.whois_info.domain_age_days >= 365
+                        ? `${(result.whois_info.domain_age_days / 365).toFixed(1)} years (${result.whois_info.domain_age_days.toLocaleString()} days)`
+                        : `${result.whois_info.domain_age_days} days`
+                      : "Unknown"}
+                  </p>
+                </div>
+                {result.whois_info.created_date && (
+                  <p className="text-slate-400">
+                    Registered: <span className="text-slate-200">{new Date(result.whois_info.created_date).toLocaleDateString()}</span>
+                  </p>
+                )}
+                {result.whois_info.registrar && (
+                  <p className="text-slate-400">
+                    Registrar: <span className="text-slate-200">{result.whois_info.registrar}</span>
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400">
+                {result.whois_info.notes[0] ?? "RDAP domain age unavailable for this extension."}
+              </p>
+            )}
+          </div>
+        )}
+
+        {result.content_analysis && (
+          <div className="glass-panel rounded-2xl p-6 space-y-3">
+            <h3 className="flex items-center gap-2 text-base font-semibold text-white">
+              <FileSearch className="h-5 w-5 text-cyan-400" />
+              Content &amp; Behavior Scan
+            </h3>
+            <div className="flex flex-wrap gap-2 text-[11px]">
+              <span className="rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 uppercase text-slate-200">
+                {result.content_analysis.status}
+              </span>
+              {result.content_analysis.http_status && (
+                <span className="rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 font-mono text-slate-300">
+                  HTTP {result.content_analysis.http_status}
+                </span>
+              )}
+              {result.content_analysis.total_links > 0 && (
+                <span className="rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 font-mono text-slate-300">
+                  Dead links: {result.content_analysis.dead_links}/{result.content_analysis.total_links}
+                </span>
+              )}
+            </div>
+            {result.content_analysis.page_title && (
+              <p className="truncate text-xs text-slate-300">
+                Title: <span className="text-white">{result.content_analysis.page_title}</span>
+              </p>
+            )}
+            {result.content_analysis.findings.length > 0 ? (
+              <ul className="space-y-1 text-xs text-amber-200/90">
+                {result.content_analysis.findings.map((f, i) => (
+                  <li key={i}>• {f}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-slate-400">
+                {result.content_analysis.status === "analyzed"
+                  ? "No urgency, sensitive credential, suspicious payment, or dead-link red flags detected in static HTML."
+                  : result.content_analysis.notes[0] ?? "Static HTML scan unavailable."}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Manual Independent Verification Tools */}
+      {result.verification_links && (
+        <div className="glass-panel rounded-2xl p-6 space-y-3">
+          <h3 className="text-base font-semibold text-white">Independent Verification Tools</h3>
+          <p className="text-xs text-slate-400">
+            Cross-check this domain safely on third-party reputation and registry tools (links open the verification service, never the submitted site):
+          </p>
+          <div className="flex flex-wrap gap-2.5 text-xs">
+            {[
+              { label: "ICANN Domain Lookup", href: result.verification_links.icann_lookup },
+              { label: "Google Safe Browsing Report", href: result.verification_links.google_safe_browsing_report },
+              { label: "VirusTotal Report", href: result.verification_links.virustotal_search },
+              { label: "Search Official Site", href: result.verification_links.search_engine_verify },
+            ].map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/70 px-3.5 py-2 font-medium text-cyan-200 hover:border-cyan-500/50 hover:text-white"
+              >
+                {link.label} <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Reasons & Precautions */}
       <div className="grid gap-6 lg:grid-cols-2">

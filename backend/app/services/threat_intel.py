@@ -20,6 +20,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime, timezone
 from typing import Any
 
+import certifi
 import httpx
 
 from app.core.config import get_settings
@@ -201,6 +202,94 @@ class PhishTankProvider(ThreatIntelProvider):
             )
 
 
+class VirusTotalProvider(ThreatIntelProvider):
+    name = "virustotal"
+
+    def __init__(self, api_key: str) -> None:
+        self._api_key = api_key.strip()
+
+    def is_configured(self) -> bool:
+        return bool(self._api_key)
+
+    def check_url(self, url: str, timeout: float) -> ThreatIntelResultSchema:
+        import base64
+
+        now = datetime.now(timezone.utc)
+        if not self.is_configured():
+            return ThreatIntelResultSchema(
+                provider=self.name,
+                match_status="unavailable",
+                detail="API key not configured (set VIRUSTOTAL_API_KEY in backend .env).",
+                checked_at=now,
+                metadata={"configured": False},
+            )
+
+        url_id = base64.urlsafe_b64encode(url.encode("utf-8")).decode("ascii").rstrip("=")
+        endpoint = f"https://www.virustotal.com/api/v3/urls/{url_id}"
+        try:
+            with httpx.Client(timeout=timeout, verify=certifi.where()) as client:
+                resp = client.get(endpoint, headers={"x-apikey": self._api_key})
+            if resp.status_code == 404:
+                return ThreatIntelResultSchema(
+                    provider=self.name,
+                    match_status="unavailable",
+                    detail="URL has no prior scan report in VirusTotal yet (not counted as safe).",
+                    checked_at=now,
+                    metadata={"http_status": 404},
+                )
+            if resp.status_code == 429:
+                return ThreatIntelResultSchema(
+                    provider=self.name,
+                    match_status="error",
+                    detail="VirusTotal rate limit reached.",
+                    checked_at=now,
+                    metadata={"http_status": 429},
+                )
+            if resp.status_code != 200:
+                return ThreatIntelResultSchema(
+                    provider=self.name,
+                    match_status="error",
+                    detail=f"Lookup returned HTTP {resp.status_code}.",
+                    checked_at=now,
+                    metadata={"http_status": resp.status_code},
+                )
+            stats = resp.json().get("data", {}).get("attributes", {}).get("last_analysis_stats", {})
+            malicious = int(stats.get("malicious", 0))
+            suspicious = int(stats.get("suspicious", 0))
+            harmless = int(stats.get("harmless", 0))
+            if malicious > 0 or suspicious >= 2:
+                return ThreatIntelResultSchema(
+                    provider=self.name,
+                    match_status="match",
+                    detail=f"VirusTotal flagged this URL ({malicious} malicious, {suspicious} suspicious vendor detections).",
+                    checked_at=now,
+                    metadata={"malicious": malicious, "suspicious": suspicious, "harmless": harmless},
+                )
+            return ThreatIntelResultSchema(
+                provider=self.name,
+                match_status="clean",
+                detail=f"No malicious detections in latest VirusTotal report ({harmless} harmless, {suspicious} suspicious).",
+                checked_at=now,
+                metadata={"malicious": malicious, "suspicious": suspicious, "harmless": harmless},
+            )
+        except httpx.TimeoutException:
+            return ThreatIntelResultSchema(
+                provider=self.name,
+                match_status="error",
+                detail="VirusTotal lookup timed out.",
+                checked_at=now,
+                metadata={},
+            )
+        except Exception:
+            return ThreatIntelResultSchema(
+                provider=self.name,
+                match_status="error",
+                detail="VirusTotal lookup failed.",
+                checked_at=now,
+                metadata={},
+            )
+
+
 class ThreatIntelService:
     def __init__(self, providers: list[ThreatIntelProvider] | None = None) -> None:
         settings = get_settings()
@@ -209,6 +298,7 @@ class ThreatIntelService:
         self.providers = providers if providers is not None else [
             GoogleSafeBrowsingProvider(settings.GOOGLE_SAFE_BROWSING_API_KEY),
             PhishTankProvider(settings.PHISHTANK_API_KEY),
+            VirusTotalProvider(settings.VIRUSTOTAL_API_KEY),
         ]
         self._cache: dict[str, tuple[float, list[ThreatIntelResultSchema]]] = {}
         self._lock = threading.Lock()

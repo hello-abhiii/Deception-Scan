@@ -25,6 +25,35 @@ from ml.features.url_features import FEATURE_NAMES, extract_url_features, normal
 def test_normalize_url_valid_and_missing_scheme():
     assert normalize_url("example.com/login") == "http://example.com/login"
     assert normalize_url("  HTTPS://Example.COM:443/path?a=1  ") == "https://example.com/path?a=1"
+    # Bare root trailing slash must normalize identically to prevent PhiUSIIL path_length skew
+    assert normalize_url("https://www.amazon.in/") == "https://www.amazon.in"
+
+
+def test_typosquat_and_official_brand_detection():
+    from app.services.typosquat import analyze_brand_and_typosquat
+
+    official = analyze_brand_and_typosquat("https://www.amazon.in")
+    assert official.is_official_brand_domain is True
+    assert official.risk_adjustment == 0
+
+    homo = analyze_brand_and_typosquat("https://amaz0n.com/login")
+    assert homo.impersonated_brand == "amazon"
+    assert homo.attack_type == "homoglyph"
+    assert homo.risk_adjustment >= 45
+
+    rn = analyze_brand_and_typosquat("https://rnicrosoft.com/verify")
+    assert rn.impersonated_brand == "microsoft"
+    assert rn.risk_adjustment >= 45
+
+    sub = analyze_brand_and_typosquat("https://paypal.security-update.com/login")
+    assert sub.impersonated_brand == "paypal"
+    assert sub.attack_type == "subdomain_impersonation"
+    assert sub.risk_adjustment >= 40
+
+    tld = analyze_brand_and_typosquat("https://amazon.xyz")
+    assert tld.impersonated_brand == "amazon"
+    assert tld.attack_type == "tld_mismatch"
+    assert tld.risk_adjustment >= 40
 
 
 def test_normalize_url_rejects_invalid_inputs():

@@ -245,6 +245,11 @@ def normalize_url(raw_url: str) -> str:
     query = parts.query or ""
     fragment = parts.fragment or ""
 
+    # Strip a bare root trailing slash so "https://example.com/" and "https://example.com"
+    # produce identical canonical features (avoids spurious path_length / special_char skew).
+    if path == "/" and not query and not fragment:
+        path = ""
+
     rebuilt = f"{scheme}://{netloc}{path}"
     if query:
         rebuilt += f"?{query}"

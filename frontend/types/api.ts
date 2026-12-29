@@ -29,6 +29,66 @@ export interface DomainInfo {
   notes: string[];
 }
 
+export interface WhoisInfo {
+  domain: string;
+  status: "available" | "unavailable";
+  created_date: string | null;
+  updated_date: string | null;
+  expires_date: string | null;
+  domain_age_days: number | null;
+  registrar: string | null;
+  registration_statuses: string[];
+  source: string;
+  notes: string[];
+}
+
+export interface BrandCheck {
+  is_official_brand_domain: boolean;
+  matched_official_brand: string | null;
+  impersonated_brand: string | null;
+  attack_type: string | null;
+  risk_adjustment: number;
+  findings: string[];
+}
+
+export interface ContentAnalysis {
+  status: "analyzed" | "blocked" | "unavailable";
+  final_url: string | null;
+  http_status: number | null;
+  page_title: string | null;
+  redirect_chain: string[];
+  has_password_field: boolean;
+  has_otp_or_card_field: boolean;
+  external_form_actions: string[];
+  urgency_phrases: string[];
+  sensitive_data_phrases: string[];
+  suspicious_payment_phrases: string[];
+  total_links: number;
+  dead_links: number;
+  dead_link_ratio: number;
+  trust_dead_links: number;
+  title_brand_mismatch: string | null;
+  has_meta_refresh: boolean;
+  findings: string[];
+  notes: string[];
+}
+
+export interface VerificationLinks {
+  icann_lookup: string;
+  google_safe_browsing_report: string;
+  virustotal_search: string;
+  search_engine_verify: string;
+}
+
+export interface PillarScores {
+  url_ml_score: number;
+  typosquat_adjustment: number;
+  content_score: number;
+  domain_age_adjustment: number;
+  tls_dns_adjustment: number;
+  threat_intel_floor: number | null;
+}
+
 export interface ScanResult {
   id: number;
   submitted_url: string;
@@ -47,6 +107,11 @@ export interface ScanResult {
   recommendations: string[];
   features: FeatureContribution[];
   domain_info: DomainInfo;
+  whois_info?: WhoisInfo | null;
+  brand_check?: BrandCheck | null;
+  content_analysis?: ContentAnalysis | null;
+  verification_links?: VerificationLinks | null;
+  pillar_scores?: PillarScores | null;
   threat_intel: ThreatIntelResult[];
   disclaimer: string;
   created_at: string;

@@ -20,6 +20,13 @@ const PROVIDERS = [
     desc: "Queries verified community-reported phishing URL entries.",
     docs: "Requires an application key configured strictly in backend .env. Subject to rate limits and usage terms.",
   },
+  {
+    key: "virustotal",
+    name: "VirusTotal URL API v3",
+    envVar: "VIRUSTOTAL_API_KEY",
+    desc: "Checks latest multi-vendor malicious & suspicious detection counts for the URL.",
+    docs: "Requires a VirusTotal API key in backend .env. Free public keys are subject to per-minute rate limits.",
+  },
 ];
 
 export default function ThreatIntelPage() {
