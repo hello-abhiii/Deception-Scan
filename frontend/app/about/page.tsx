@@ -1,28 +1,30 @@
-import { BookOpen, Cpu, Lock, ShieldAlert } from "lucide-react";
+import { Cpu, Lock, ShieldAlert } from "lucide-react";
 
 export default function AboutPage() {
   return (
-    <div className="space-y-6 max-w-4xl">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-          <BookOpen className="h-6 w-6 text-[#748a0d]" />
-          About &amp; Documentation
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          How Deception Scan analyzes websites across three verification pillars, security safeguards, and limitations.
+    <div className="space-y-6 max-w-4xl mx-auto">
+      <div className="space-y-1">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-white px-3 py-0.5 text-[11px] font-medium text-sky-700 shadow-sm">
+          Architecture &amp; Safety
+        </div>
+        <h1 className="text-3xl font-bold tracking-tight text-slate-950">Security &amp; Documentation</h1>
+        <p className="text-sm text-slate-500">
+          How Deception Scan analyzes websites across three verification pillars, SSRF safeguards, and limitations.
         </p>
       </div>
 
-      <section className="saas-card rounded-2xl p-6 space-y-3">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-          <Cpu className="h-5 w-5 text-[#2e3b4e]" />
+      <section className="pathio-surface rounded-3xl p-6 sm:p-7 space-y-3">
+        <h2 className="flex items-center gap-2.5 text-base font-semibold text-slate-900">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+            <Cpu className="h-4 w-4" />
+          </div>
           Three-Pillar Detection Architecture
         </h2>
         <p className="text-sm text-slate-600 leading-relaxed">
           <strong>1. URL &amp; Brand Forensics:</strong> Checks registered domain (eTLD+1) against tracked official brands,
-          detects homoglyphs (e.g., <code className="rounded bg-slate-100 px-1">amaz0n.com</code>,{" "}
-          <code className="rounded bg-slate-100 px-1">rnicrosoft.com</code>), edit-distance typosquatting, subdomain
-          impersonation, risky TLDs, and runs 32 lexical features through XGBoost + SHAP.
+          detects homoglyphs (e.g., <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">amaz0n.com</code>,{" "}
+          <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">rnicrosoft.com</code>), edit-distance typosquatting,
+          subdomain impersonation, risky TLDs, and runs 32 lexical features through XGBoost + SHAP.
         </p>
         <p className="text-sm text-slate-600 leading-relaxed">
           <strong>2. Passive Content &amp; Behavior:</strong> Safely inspects static HTML (no JS execution, 512 KB cap)
@@ -31,14 +33,16 @@ export default function AboutPage() {
         </p>
         <p className="text-sm text-slate-600 leading-relaxed">
           <strong>3. Technical Footprint:</strong> Queries free ICANN RDAP for domain age, verifies TLS certificates via{" "}
-          <code className="rounded bg-slate-100 px-1">certifi</code>, checks DNS records, and integrates optional Google Safe
-          Browsing, PhishTank, and VirusTotal APIs.
+          <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">certifi</code>, checks DNS records, and integrates optional
+          Google Safe Browsing, PhishTank, and VirusTotal APIs.
         </p>
       </section>
 
-      <section className="saas-card rounded-2xl p-6 space-y-3">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-          <Lock className="h-5 w-5 text-[#748a0d]" />
+      <section className="pathio-surface rounded-3xl p-6 sm:p-7 space-y-3">
+        <h2 className="flex items-center gap-2.5 text-base font-semibold text-slate-900">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <Lock className="h-4 w-4" />
+          </div>
           Security &amp; SSRF Safeguards
         </h2>
         <ul className="space-y-2 text-sm text-slate-600">
@@ -49,9 +53,11 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="saas-card rounded-2xl p-6 space-y-3 border-amber-200">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-          <ShieldAlert className="h-5 w-5 text-amber-600" />
+      <section className="pathio-surface rounded-3xl p-6 sm:p-7 space-y-3 border-amber-200">
+        <h2 className="flex items-center gap-2.5 text-base font-semibold text-slate-900">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+            <ShieldAlert className="h-4 w-4" />
+          </div>
           Limitations &amp; Responsible Use
         </h2>
         <ul className="space-y-2 text-sm text-slate-600">

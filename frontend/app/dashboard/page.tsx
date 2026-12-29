@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowRight,
-  Globe,
   Info,
   RefreshCw,
   Search,
@@ -29,9 +28,9 @@ import type { DashboardStats, ModelInfo } from "@/types/api";
 import { RiskBadge } from "@/components/RiskBadge";
 
 const DONUT_COLORS = {
-  safe: "#9ab012",      // Crisp olive-green (reference clean metric)
-  suspicious: "#eab308", // Warm amber
-  phishing: "#2e3b4e",   // Deep slate-navy (reference contrast metric)
+  safe: "#10b981",       // emerald
+  suspicious: "#f59e0b", // amber
+  phishing: "#0f172a",   // crisp dark navy-black (Pathio contrast)
 };
 
 export default function DashboardPage() {
@@ -61,7 +60,7 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="saas-card rounded-2xl p-12 text-center text-sm text-slate-500">
+      <div className="pathio-surface rounded-3xl p-12 text-center text-sm text-slate-500">
         Loading live security dashboard...
       </div>
     );
@@ -69,11 +68,11 @@ export default function DashboardPage() {
 
   if (error || !stats) {
     return (
-      <div className="saas-card rounded-2xl p-10 text-center space-y-3">
+      <div className="pathio-surface rounded-3xl p-10 text-center space-y-3">
         <p className="text-sm font-medium text-rose-600">{error ?? "Dashboard data unavailable."}</p>
         <button
           onClick={() => void load()}
-          className="rounded-xl bg-[#2e3b4e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#232e3d]"
+          className="rounded-full bg-slate-950 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
         >
           Retry
         </button>
@@ -97,71 +96,70 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Subtle Top Context & Filter Bar (matching DataCops) */}
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm text-slate-600">
-            <Globe className="h-4 w-4 text-slate-400" />
-            <span className="font-medium text-slate-800">Live Database Overview</span>
-            <span className="text-slate-300">·</span>
-            <span className="text-xs text-slate-500">
-              Model {modelInfo?.available ? `${modelInfo.model_display_name} v${modelInfo.model_version}` : "Unavailable"}
-            </span>
+      {/* Header & Pill Filters */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-white px-3 py-0.5 text-[11px] font-medium text-sky-700 shadow-sm">
+            Live Database Overview
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => void load()}
-              className="saas-pill inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
-              <RefreshCw className="h-3.5 w-3.5" /> Refresh
-            </button>
-            <Link
-              href="/scanner"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#748a0d] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#5e710a]"
-            >
-              <Search className="h-3.5 w-3.5" /> New Scan
-            </Link>
-          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-950">Security Dashboard</h1>
+          <p className="text-xs text-slate-500">
+            Active model: {modelInfo?.available ? `${modelInfo.model_display_name} v${modelInfo.model_version}` : "Unavailable"}
+          </p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-slate-500 mr-1">Filter by</span>
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shadow-sm">
-            {(["ALL", "SAFE", "SUSPICIOUS", "PHISHING"] as const).map((key) => {
-              const active = classFilter === key;
-              return (
-                <button
-                  key={key}
-                  onClick={() => setClassFilter(key)}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
-                    active ? "bg-[#e8edf5] text-slate-900" : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  {key === "ALL" ? "All Scans" : key === "SAFE" ? "Legitimate" : key === "SUSPICIOUS" ? "Suspicious" : "Phishing"}
-                </button>
-              );
-            })}
-          </div>
-          <Link
-            href="/model-performance"
-            className="saas-pill inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => void load()}
+            className="pathio-pill inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
-            <Info className="h-3.5 w-3.5 text-slate-500" />
-            Held-out ML Evaluation
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          </button>
+          <Link
+            href="/scanner"
+            className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 shadow-sm"
+          >
+            <Search className="h-3.5 w-3.5" /> Scan URL
           </Link>
         </div>
       </div>
 
-      {/* Hero 3-Column Bento Card (exact DataCops structure) */}
-      <section className="saas-card rounded-2xl p-6 sm:p-8">
-        <div className="grid gap-8 lg:grid-cols-[220px_1fr_320px] items-center">
+      {/* Filter Bar */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex rounded-full border border-slate-200 bg-white p-1 shadow-sm">
+          {(["ALL", "SAFE", "SUSPICIOUS", "PHISHING"] as const).map((key) => {
+            const active = classFilter === key;
+            return (
+              <button
+                key={key}
+                onClick={() => setClassFilter(key)}
+                className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                  active ? "bg-slate-950 text-white shadow-sm" : "text-slate-600 hover:text-slate-950"
+                }`}
+              >
+                {key === "ALL" ? "All Scans" : key === "SAFE" ? "Legitimate" : key === "SUSPICIOUS" ? "Suspicious" : "Phishing"}
+              </button>
+            );
+          })}
+        </div>
+        <Link
+          href="/model-performance"
+          className="pathio-pill inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition"
+        >
+          <Info className="h-3.5 w-3.5 text-sky-500" />
+          Held-out ML Evaluation
+        </Link>
+      </div>
+
+      {/* Hero 3-Column Bento Card */}
+      <section className="pathio-surface rounded-3xl p-6 sm:p-8">
+        <div className="grid gap-8 lg:grid-cols-[210px_1fr_300px] items-center">
           {/* Left: Stacked Vertical-Bar KPIs */}
           <div className="space-y-6">
-            <h2 className="text-sm font-semibold text-slate-800">All recorded scans</h2>
+            <h2 className="text-sm font-semibold text-slate-900">Recorded Scans</h2>
 
-            <div className="border-l-[3px] border-[#9ab012] pl-4">
+            <div className="border-l-[3px] border-emerald-500 pl-4">
               <p className="text-xs font-medium text-slate-500">Clean / Legitimate</p>
-              <p className="mt-1 font-mono text-3xl font-semibold text-slate-900 tracking-tight">
+              <p className="mt-1 font-mono text-3xl font-bold text-slate-950 tracking-tight">
                 {stats.safe_count.toLocaleString()}
               </p>
               <p className="text-[11px] text-slate-400">{stats.safe_rate_percent}% of total</p>
@@ -169,29 +167,29 @@ export default function DashboardPage() {
 
             <div className="border-l-[3px] border-amber-400 pl-4">
               <p className="text-xs font-medium text-slate-500">Suspicious URLs</p>
-              <p className="mt-1 font-mono text-3xl font-semibold text-slate-900 tracking-tight">
+              <p className="mt-1 font-mono text-3xl font-bold text-slate-950 tracking-tight">
                 {stats.suspicious_count.toLocaleString()}
               </p>
               <p className="text-[11px] text-slate-400">{stats.suspicious_rate_percent}% of total</p>
             </div>
 
-            <div className="border-l-[3px] border-[#2e3b4e] pl-4">
+            <div className="border-l-[3px] border-slate-900 pl-4">
               <p className="text-xs font-medium text-slate-500">Potential Phishing</p>
-              <p className="mt-1 font-mono text-3xl font-semibold text-slate-900 tracking-tight">
+              <p className="mt-1 font-mono text-3xl font-bold text-slate-950 tracking-tight">
                 {stats.phishing_count.toLocaleString()}
               </p>
               <p className="text-[11px] text-slate-400">{stats.phishing_rate_percent}% of total</p>
             </div>
           </div>
 
-          {/* Center: Donut Ring Chart with Centered Total */}
+          {/* Center: Donut Ring Chart */}
           <div className="relative flex flex-col items-center justify-center h-[280px]">
             {stats.total_scans === 0 ? (
               <div className="text-center space-y-2">
-                <div className="mx-auto flex h-44 w-44 items-center justify-center rounded-full border-[18px] border-slate-100">
+                <div className="mx-auto flex h-44 w-44 items-center justify-center rounded-full border-[18px] border-sky-100">
                   <div>
                     <p className="text-xs text-slate-400">Total Scans</p>
-                    <p className="font-mono text-3xl font-bold text-slate-900">0</p>
+                    <p className="font-mono text-3xl font-bold text-slate-950">0</p>
                   </div>
                 </div>
                 <p className="text-xs text-slate-400">Run your first scan to populate charts</p>
@@ -206,7 +204,7 @@ export default function DashboardPage() {
                       nameKey="name"
                       innerRadius={86}
                       outerRadius={116}
-                      paddingAngle={1}
+                      paddingAngle={2}
                       stroke="none"
                     >
                       {donutData.map((entry, idx) => (
@@ -217,17 +215,15 @@ export default function DashboardPage() {
                       contentStyle={{
                         backgroundColor: "#ffffff",
                         border: "1px solid #e2e8f0",
-                        borderRadius: "10px",
+                        borderRadius: "12px",
                         fontSize: "12px",
-                        color: "#0f172a",
-                        boxShadow: "0 4px 12px rgba(15,23,42,0.08)",
                       }}
                     />
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-xs font-medium text-slate-500">Total Scans</span>
-                  <span className="font-mono text-3xl font-semibold text-slate-900">
+                  <span className="font-mono text-3xl font-bold text-slate-950">
                     {stats.total_scans.toLocaleString()}
                   </span>
                 </div>
@@ -235,14 +231,14 @@ export default function DashboardPage() {
             )}
           </div>
 
-          {/* Right: Top Risk Indicators Horizontal Progress Bars (matching Traffic Source) */}
+          {/* Right: Top Risk Indicators */}
           <div className="space-y-3.5">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-800">Top Risk Indicators</h2>
+              <h2 className="text-sm font-semibold text-slate-900">Top Risk Indicators</h2>
               <span className="text-[11px] text-slate-400">Hits</span>
             </div>
             {stats.top_indicators.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-400">
+              <p className="rounded-2xl bg-slate-50 p-4 text-xs text-slate-400">
                 No elevated risk indicators logged yet.
               </p>
             ) : (
@@ -257,8 +253,8 @@ export default function DashboardPage() {
                         </span>
                         <span className="font-mono text-slate-600">{ind.count}</span>
                       </div>
-                      <div className="h-[3px] w-full rounded-full bg-slate-100 overflow-hidden">
-                        <div className="h-full rounded-full bg-[#9ab012]" style={{ width: `${pct}%` }} />
+                      <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-blue-600" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );
@@ -269,13 +265,13 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* Bottom 3-Column Bento Grid (matching DataCops bottom row) */}
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_0.7fr_1.15fr]">
-        {/* Left: Flagged / Threat Detections */}
-        <div className="saas-card rounded-2xl p-6 flex flex-col">
+      {/* Bottom 3-Column Bento Grid */}
+      <div className="grid gap-6 lg:grid-cols-[1.15fr_0.75fr_1.15fr]">
+        {/* Flagged Threats */}
+        <div className="pathio-surface rounded-3xl p-6 flex flex-col">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
-            <span className="text-xs font-medium text-slate-500">Flagged Threats (Suspicious &amp; Phishing)</span>
-            <span className="font-mono text-2xl font-semibold text-slate-900">
+            <span className="text-xs font-medium text-slate-500">Flagged Threats</span>
+            <span className="font-mono text-2xl font-bold text-slate-950">
               {(stats.phishing_count + stats.suspicious_count).toLocaleString()}
             </span>
           </div>
@@ -288,19 +284,19 @@ export default function DashboardPage() {
               {threatScans.slice(0, 5).map((scan) => (
                 <li key={scan.id} className="flex items-center justify-between gap-3">
                   <Link href={`/scanner?scanId=${scan.id}`} className="flex items-center gap-2.5 min-w-0 group">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-50 border border-slate-100">
                       {scan.classification === "PHISHING" ? (
-                        <ShieldAlert className="h-4 w-4 text-rose-600" />
+                        <ShieldAlert className="h-4 w-4 text-rose-500" />
                       ) : (
-                        <AlertTriangle className="h-4 w-4 text-amber-600" />
+                        <AlertTriangle className="h-4 w-4 text-amber-500" />
                       )}
                     </div>
-                    <span className="truncate text-sm font-medium text-slate-800 group-hover:text-[#5e710a]">
+                    <span className="truncate text-sm font-medium text-slate-800 group-hover:text-sky-600">
                       {scan.domain}
                     </span>
                   </Link>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600">
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
                       {scan.risk_score}
                     </span>
                     <span className="text-[11px] text-slate-400 hidden sm:inline">
@@ -313,54 +309,54 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Middle: Stacked Model Metric Cards (clearly separated from live counts) */}
+        {/* Stacked Model Metrics */}
         <div className="flex flex-col gap-6">
-          <div className="saas-card rounded-2xl p-5 flex-1 flex flex-col justify-between">
+          <div className="pathio-surface rounded-3xl p-5 flex-1 flex flex-col justify-between">
             <div className="flex items-start justify-between">
-              <p className="text-xs font-medium text-slate-500">Model F1-Score (Test Set)</p>
-              <Link href="/model-performance" title="Historical held-out test metric, not live accuracy">
-                <Info className="h-4 w-4 text-slate-400 hover:text-slate-700" />
+              <p className="text-xs font-medium text-slate-500">Model F1 (Test Set)</p>
+              <Link href="/model-performance" title="Historical held-out test metric">
+                <Info className="h-4 w-4 text-slate-400 hover:text-sky-600" />
               </Link>
             </div>
             <div className="mt-3">
-              <p className="font-mono text-3xl font-semibold text-slate-900">
+              <p className="font-mono text-3xl font-bold text-slate-950">
                 {modelInfo?.available && modelInfo.metrics?.f1_score !== undefined
                   ? `${(modelInfo.metrics.f1_score * 100).toFixed(2)}%`
                   : "—"}
               </p>
-              <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#5e710a]">
+              <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-sky-600">
                 <TrendingUp className="h-3.5 w-3.5" />
-                {modelInfo?.model_display_name ?? "Model unavailable"}
+                {modelInfo?.model_display_name ?? "Unavailable"}
               </p>
             </div>
           </div>
 
-          <div className="saas-card rounded-2xl p-5 flex-1 flex flex-col justify-between">
+          <div className="pathio-surface rounded-3xl p-5 flex-1 flex flex-col justify-between">
             <div className="flex items-start justify-between">
-              <p className="text-xs font-medium text-slate-500">Phishing Recall (Test Set)</p>
-              <Link href="/model-performance" title="Fraction of phishing URLs caught in held-out split">
-                <Info className="h-4 w-4 text-slate-400 hover:text-slate-700" />
+              <p className="text-xs font-medium text-slate-500">Phishing Recall (Test)</p>
+              <Link href="/model-performance" title="Fraction of phishing URLs caught in test split">
+                <Info className="h-4 w-4 text-slate-400 hover:text-sky-600" />
               </Link>
             </div>
             <div className="mt-3">
-              <p className="font-mono text-3xl font-semibold text-slate-900">
+              <p className="font-mono text-3xl font-bold text-slate-950">
                 {modelInfo?.available && modelInfo.metrics?.recall !== undefined
                   ? `${(modelInfo.metrics.recall * 100).toFixed(2)}%`
                   : "—"}
               </p>
-              <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#8ca214]" />
+              <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+                <ShieldCheck className="h-3.5 w-3.5" />
                 0 domain overlap split
               </p>
             </div>
           </div>
         </div>
 
-        {/* Right: Recent Scan Activity Feed */}
-        <div className="saas-card rounded-2xl p-6 flex flex-col">
+        {/* Recent Activity Feed */}
+        <div className="pathio-surface rounded-3xl p-6 flex flex-col">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
             <span className="text-xs font-medium text-slate-500">Recent Scan Activity</span>
-            <Link href="/history" className="inline-flex items-center gap-1 text-xs font-medium text-[#5e710a] hover:underline">
+            <Link href="/history" className="inline-flex items-center gap-1 text-xs font-medium text-sky-600 hover:underline">
               View all <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
@@ -372,11 +368,11 @@ export default function DashboardPage() {
             <ul className="space-y-3">
               {filteredScans.slice(0, 5).map((scan) => (
                 <li key={scan.id} className="flex items-center justify-between gap-2 text-xs">
-                  <Link href={`/scanner?scanId=${scan.id}`} className="truncate font-mono text-slate-800 hover:text-[#5e710a] min-w-0 flex-1">
+                  <Link href={`/scanner?scanId=${scan.id}`} className="truncate font-mono text-slate-800 hover:text-sky-600 min-w-0 flex-1">
                     {scan.domain}
                   </Link>
                   <RiskBadge classification={scan.classification} compact />
-                  <span className="font-mono text-slate-500 w-9 text-right shrink-0">{scan.risk_score}</span>
+                  <span className="font-mono text-slate-500 w-8 text-right shrink-0">{scan.risk_score}</span>
                 </li>
               ))}
             </ul>
@@ -386,8 +382,8 @@ export default function DashboardPage() {
 
       {/* Daily Scan Activity Bar Chart */}
       {stats.daily_activity.length > 0 && (
-        <section className="saas-card rounded-2xl p-6">
-          <h2 className="mb-4 text-sm font-semibold text-slate-800">Daily Scan Activity</h2>
+        <section className="pathio-surface rounded-3xl p-6">
+          <h2 className="mb-4 text-sm font-semibold text-slate-900">Daily Scan Activity</h2>
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats.daily_activity}>
@@ -397,13 +393,13 @@ export default function DashboardPage() {
                   contentStyle={{
                     backgroundColor: "#ffffff",
                     border: "1px solid #e2e8f0",
-                    borderRadius: "10px",
+                    borderRadius: "12px",
                     fontSize: "12px",
                   }}
                 />
-                <Bar dataKey="safe" stackId="a" fill="#9ab012" name="Legitimate" />
-                <Bar dataKey="suspicious" stackId="a" fill="#eab308" name="Suspicious" />
-                <Bar dataKey="phishing" stackId="a" fill="#2e3b4e" name="Phishing" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="safe" stackId="a" fill="#10b981" name="Legitimate" />
+                <Bar dataKey="suspicious" stackId="a" fill="#f59e0b" name="Suspicious" />
+                <Bar dataKey="phishing" stackId="a" fill="#0f172a" name="Phishing" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

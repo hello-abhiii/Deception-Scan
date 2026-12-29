@@ -67,73 +67,103 @@ function ScannerContent() {
   }, [searchParams, runScan]);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">URL &amp; Website Scanner</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Multi-pillar verification: URL/typosquatting forensics, ML/SHAP scoring, passive HTML content scan, ICANN RDAP age, and TLS check.
+    <div className="space-y-8">
+      {/* Airy Centered Scanner Header */}
+      <div className="text-center max-w-2xl mx-auto space-y-3 pt-2">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-white/90 px-3.5 py-1 text-xs font-medium text-sky-700 shadow-sm">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          Multi-Pillar Website Scanner
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+          Inspect any website safely
+        </h1>
+        <p className="text-sm text-slate-600">
+          URL &amp; typosquatting forensics, XGBoost + SHAP explainability, passive HTML content scan, ICANN RDAP age, and TLS verification.
         </p>
       </div>
 
+      {/* Signature Pathio Black-Bordered Pill Scanner Bar */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void runScan(urlInput);
         }}
-        className="saas-card rounded-2xl p-5 space-y-4"
+        className="mx-auto max-w-2xl space-y-3"
       >
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="flex flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-[#f8fafc] px-4 focus-within:border-[#8ca214] focus-within:bg-white">
-            <Search className="h-4 w-4 shrink-0 text-slate-400" />
-            <input
-              type="text"
-              value={urlInput}
-              onChange={(e) => setUrlInput(e.target.value)}
-              placeholder="Enter URL (e.g., https://www.amazon.in)"
-              className="w-full bg-transparent py-3 text-sm font-mono text-slate-900 placeholder-slate-400 outline-none"
-              aria-label="URL input"
-            />
-          </div>
+        <div className="flex items-center rounded-full border-2 border-slate-950 bg-white p-1.5 shadow-lg shadow-sky-900/5 focus-within:ring-4 focus-within:ring-sky-200/70 transition">
+          <Search className="ml-3 h-4 w-4 shrink-0 text-slate-400" />
+          <input
+            type="text"
+            value={urlInput}
+            onChange={(e) => setUrlInput(e.target.value)}
+            placeholder="https://www.amazon.in"
+            className="flex-1 bg-transparent px-3 py-2 text-sm font-mono text-slate-950 placeholder-slate-400 outline-none"
+            aria-label="URL input"
+          />
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2e3b4e] px-6 py-3 text-sm font-semibold text-white hover:bg-[#232e3d] disabled:opacity-60"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-slate-950 px-5 sm:px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60 transition"
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-            {loading ? "Scanning..." : "Scan Website"}
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Scan Website"}
           </button>
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={includeNetwork}
-            onChange={(e) => setIncludeNetwork(e.target.checked)}
-            className="rounded border-slate-300 accent-[#748a0d]"
-          />
-          Include SSRF-protected DNS, TLS certificate, ICANN RDAP age &amp; static HTML content checks
-        </label>
+        <div className="flex justify-center">
+          <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeNetwork}
+              onChange={(e) => setIncludeNetwork(e.target.checked)}
+              className="rounded border-slate-300 accent-sky-600"
+            />
+            Include SSRF-protected DNS, TLS, ICANN RDAP age &amp; static HTML content checks
+          </label>
+        </div>
 
         {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-center text-xs font-medium text-rose-700">
             {error}
           </div>
         )}
       </form>
 
       {loading && (
-        <div className="saas-card rounded-2xl p-12 text-center space-y-3">
-          <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#748a0d]" />
+        <div className="pathio-surface mx-auto max-w-2xl rounded-3xl p-12 text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-sky-50 text-sky-600">
+            <Loader2 className="h-6 w-6 animate-spin" />
+          </div>
           <p className="text-sm font-semibold text-slate-900">Running multi-pillar security inspection...</p>
-          <p className="text-xs text-slate-500">Checking typosquatting, ML/SHAP, TLS chain, ICANN RDAP age, and safe static HTML.</p>
+          <p className="text-xs text-slate-500">
+            Checking typosquatting, ML/SHAP, TLS chain, ICANN RDAP domain age, and safe static HTML.
+          </p>
         </div>
       )}
 
       {!loading && result && <ScanResultView result={result} />}
 
       {!loading && !result && !error && (
-        <div className="saas-card rounded-2xl p-12 text-center text-sm text-slate-500">
-          Enter a website URL above to generate an explainable multi-pillar security report.
+        <div className="pathio-surface mx-auto max-w-2xl rounded-3xl p-10 text-center space-y-4">
+          <p className="text-sm font-medium text-slate-700">Try a quick example:</p>
+          <div className="flex flex-wrap justify-center gap-2 text-xs">
+            {[
+              "https://www.amazon.in",
+              "https://paypal.security-update.com",
+              "https://amaz0n-verify.xyz/login",
+            ].map((sample) => (
+              <button
+                key={sample}
+                type="button"
+                onClick={() => {
+                  setUrlInput(sample);
+                  void runScan(sample);
+                }}
+                className="pathio-pill rounded-full px-3.5 py-1.5 font-mono text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition"
+              >
+                {sample}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -142,7 +172,7 @@ function ScannerContent() {
 
 export default function ScannerPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-sm text-slate-500">Loading scanner...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-sm text-slate-500">Loading scanner...</div>}>
       <ScannerContent />
     </Suspense>
   );

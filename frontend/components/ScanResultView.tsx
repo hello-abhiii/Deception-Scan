@@ -28,7 +28,7 @@ import {
 
 const TI_STYLE: Record<string, string> = {
   match: "bg-rose-50 text-rose-700 border-rose-200",
-  clean: "bg-[#f2f6db] text-[#526206] border-[#d8e19d]",
+  clean: "bg-emerald-50 text-emerald-700 border-emerald-200",
   unavailable: "bg-slate-100 text-slate-600 border-slate-200",
   error: "bg-amber-50 text-amber-700 border-amber-200",
 };
@@ -45,9 +45,9 @@ export function ScanResultView({ result }: { result: ScanResult }) {
   return (
     <div className="space-y-6">
       {/* Primary Verdict Card */}
-      <div className="saas-card rounded-2xl p-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div className="min-w-0 flex-1 space-y-2">
+      <div className="pathio-surface rounded-3xl p-6 sm:p-7">
+        <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+          <div className="min-w-0 flex-1 space-y-2.5">
             <div className="flex flex-wrap items-center gap-2.5">
               <RiskBadge classification={result.classification} />
               <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-xs text-slate-600">
@@ -59,7 +59,7 @@ export function ScanResultView({ result }: { result: ScanResult }) {
               </span>
             </div>
 
-            <div className="break-all font-mono text-base font-semibold text-slate-900">
+            <div className="break-all font-mono text-base sm:text-lg font-bold text-slate-950">
               {result.submitted_url}
             </div>
             {result.normalized_url !== result.submitted_url && (
@@ -67,22 +67,22 @@ export function ScanResultView({ result }: { result: ScanResult }) {
                 Normalized: <span className="font-mono text-slate-700">{result.normalized_url}</span>
               </p>
             )}
-            <p className="text-sm text-slate-600">{result.explanation_summary}</p>
+            <p className="text-sm text-slate-600 leading-relaxed">{result.explanation_summary}</p>
           </div>
 
           {/* Risk vs Confidence clearly separated */}
-          <div className="grid grid-cols-2 gap-3 sm:min-w-[260px]">
-            <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-4 text-center">
-              <p className="text-[11px] uppercase tracking-wider text-slate-500">Risk Score</p>
-              <p className="mt-1 font-mono text-3xl font-bold text-slate-900">{result.risk_score}</p>
+          <div className="grid grid-cols-2 gap-3 sm:min-w-[270px]">
+            <div className="rounded-2xl border border-slate-100 bg-gradient-to-b from-sky-50/70 to-white p-4 text-center">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Risk Score</p>
+              <p className="mt-1 font-mono text-3xl font-bold text-slate-950">{result.risk_score}</p>
               <p className="text-[11px] text-slate-400">0–100 scale</p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-4 text-center">
-              <p className="text-[11px] uppercase tracking-wider text-slate-500">Model Confidence</p>
-              <p className="mt-1 font-mono text-3xl font-bold text-[#6b7f0a]">
+            <div className="rounded-2xl border border-slate-100 bg-gradient-to-b from-sky-50/70 to-white p-4 text-center">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Confidence</p>
+              <p className="mt-1 font-mono text-3xl font-bold text-sky-600">
                 {(result.model_confidence * 100).toFixed(1)}%
               </p>
-              <p className="text-[11px] text-slate-400">separate metric</p>
+              <p className="text-[11px] text-slate-400">ML certainty</p>
             </div>
           </div>
         </div>
@@ -93,7 +93,7 @@ export function ScanResultView({ result }: { result: ScanResult }) {
 
         <div className="mt-4 flex flex-wrap gap-4 border-t border-slate-100 pt-4 text-xs text-slate-500">
           <span className="inline-flex items-center gap-1.5">
-            <Cpu className="h-3.5 w-3.5 text-[#748a0d]" />
+            <Cpu className="h-3.5 w-3.5 text-sky-600" />
             Method: <strong className="text-slate-800">{result.detection_method}</strong>
           </span>
           <span>
@@ -107,33 +107,33 @@ export function ScanResultView({ result }: { result: ScanResult }) {
 
       {/* Multi-Pillar Score Breakdown */}
       {result.pillar_scores && (
-        <div className="saas-card rounded-2xl p-6">
+        <div className="pathio-surface rounded-3xl p-6">
           <h3 className="mb-4 text-sm font-semibold text-slate-900">Multi-Pillar Risk Breakdown</h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 text-xs">
-            <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-3.5">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
               <p className="text-slate-500">URL / ML Score</p>
-              <p className="mt-1 font-mono text-xl font-bold text-slate-900">{result.pillar_scores.url_ml_score}</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-slate-950">{result.pillar_scores.url_ml_score}</p>
             </div>
-            <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-3.5">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
               <p className="text-slate-500">Typosquat / Brand</p>
-              <p className={`mt-1 font-mono text-xl font-bold ${result.pillar_scores.typosquat_adjustment > 0 ? "text-rose-600" : "text-[#6b7f0a]"}`}>
+              <p className={`mt-1 font-mono text-2xl font-bold ${result.pillar_scores.typosquat_adjustment > 0 ? "text-rose-600" : "text-emerald-600"}`}>
                 +{result.pillar_scores.typosquat_adjustment}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-3.5">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
               <p className="text-slate-500">Content &amp; Behavior</p>
-              <p className={`mt-1 font-mono text-xl font-bold ${result.pillar_scores.content_score > 0 ? "text-amber-600" : "text-[#6b7f0a]"}`}>
+              <p className={`mt-1 font-mono text-2xl font-bold ${result.pillar_scores.content_score > 0 ? "text-amber-600" : "text-emerald-600"}`}>
                 +{result.pillar_scores.content_score}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-3.5">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
               <p className="text-slate-500">Domain Age (RDAP)</p>
               <p
-                className={`mt-1 font-mono text-xl font-bold ${
+                className={`mt-1 font-mono text-2xl font-bold ${
                   result.pillar_scores.domain_age_adjustment > 0
                     ? "text-rose-600"
                     : result.pillar_scores.domain_age_adjustment < 0
-                    ? "text-[#6b7f0a]"
+                    ? "text-emerald-600"
                     : "text-slate-700"
                 }`}
               >
@@ -142,9 +142,9 @@ export function ScanResultView({ result }: { result: ScanResult }) {
                   : result.pillar_scores.domain_age_adjustment}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-3.5">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
               <p className="text-slate-500">TLS / DNS / @</p>
-              <p className={`mt-1 font-mono text-xl font-bold ${result.pillar_scores.tls_dns_adjustment > 0 ? "text-rose-600" : "text-[#6b7f0a]"}`}>
+              <p className={`mt-1 font-mono text-2xl font-bold ${result.pillar_scores.tls_dns_adjustment > 0 ? "text-rose-600" : "text-emerald-600"}`}>
                 +{result.pillar_scores.tls_dns_adjustment}
               </p>
             </div>
@@ -155,17 +155,19 @@ export function ScanResultView({ result }: { result: ScanResult }) {
       {/* Brand/Typosquat + Domain Age + Content Analysis */}
       <div className="grid gap-6 lg:grid-cols-3">
         {result.brand_check && (
-          <div className="saas-card rounded-2xl p-6 space-y-3">
+          <div className="pathio-surface rounded-3xl p-6 space-y-3">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <ShieldCheck className={`h-4 w-4 ${result.brand_check.impersonated_brand ? "text-rose-600" : "text-[#748a0d]"}`} />
+              <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${result.brand_check.impersonated_brand ? "bg-rose-50 text-rose-600" : "bg-sky-50 text-sky-600"}`}>
+                <ShieldCheck className="h-4 w-4" />
+              </div>
               URL &amp; Brand Forensics
             </h3>
             {result.brand_check.is_official_brand_domain ? (
-              <div className="rounded-xl border border-[#d8e19d] bg-[#f4f7df] p-3 text-xs text-[#4b5906]">
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
                 Official registered domain matched for <strong>{result.brand_check.matched_official_brand}</strong>.
               </div>
             ) : result.brand_check.impersonated_brand ? (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
                 Possible <strong>{result.brand_check.attack_type?.replace(/_/g, " ")}</strong> targeting{" "}
                 <strong>{result.brand_check.impersonated_brand}</strong>.
               </div>
@@ -183,14 +185,16 @@ export function ScanResultView({ result }: { result: ScanResult }) {
         )}
 
         {result.whois_info && (
-          <div className="saas-card rounded-2xl p-6 space-y-3">
+          <div className="pathio-surface rounded-3xl p-6 space-y-3">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <Calendar className="h-4 w-4 text-[#2e3b4e]" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                <Calendar className="h-4 w-4" />
+              </div>
               Domain Age (ICANN RDAP)
             </h3>
             {result.whois_info.status === "available" ? (
               <div className="space-y-2 text-xs">
-                <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-3">
+                <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
                   <p className="text-slate-500">Estimated Age</p>
                   <p className="mt-0.5 font-mono text-lg font-bold text-slate-900">
                     {result.whois_info.domain_age_days !== null
@@ -220,9 +224,11 @@ export function ScanResultView({ result }: { result: ScanResult }) {
         )}
 
         {result.content_analysis && (
-          <div className="saas-card rounded-2xl p-6 space-y-3">
+          <div className="pathio-surface rounded-3xl p-6 space-y-3">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <FileSearch className="h-4 w-4 text-[#2e3b4e]" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                <FileSearch className="h-4 w-4" />
+              </div>
               Content &amp; Behavior Scan
             </h3>
             <div className="flex flex-wrap gap-1.5 text-[11px]">
@@ -264,7 +270,7 @@ export function ScanResultView({ result }: { result: ScanResult }) {
 
       {/* Independent Verification Links */}
       {result.verification_links && (
-        <div className="saas-card rounded-2xl p-6 space-y-3">
+        <div className="pathio-surface rounded-3xl p-6 space-y-3">
           <h3 className="text-sm font-semibold text-slate-900">Independent Verification Tools</h3>
           <p className="text-xs text-slate-500">
             Cross-check safely on third-party tools (these links open the verification service, never the submitted site):
@@ -281,7 +287,7 @@ export function ScanResultView({ result }: { result: ScanResult }) {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="saas-pill inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                className="pathio-pill inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-medium text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition"
               >
                 {link.label} <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
               </a>
@@ -292,14 +298,14 @@ export function ScanResultView({ result }: { result: ScanResult }) {
 
       {/* Reasons & Precautions */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="saas-card rounded-2xl p-6">
+        <div className="pathio-surface rounded-3xl p-6">
           <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <ShieldAlert className="h-4 w-4 text-amber-600" />
+            <ShieldAlert className="h-4 w-4 text-amber-500" />
             Contributing Signals &amp; Reasons
           </h3>
           <ul className="space-y-2 text-xs text-slate-700">
             {result.reasons.map((reason, idx) => (
-              <li key={idx} className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-[#f8fafc] p-3">
+              <li key={idx} className="flex items-start gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
                 <span>{reason}</span>
               </li>
@@ -307,15 +313,15 @@ export function ScanResultView({ result }: { result: ScanResult }) {
           </ul>
         </div>
 
-        <div className="saas-card rounded-2xl p-6">
+        <div className="pathio-surface rounded-3xl p-6">
           <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <CheckCircle2 className="h-4 w-4 text-[#748a0d]" />
+            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
             Recommended Precautions
           </h3>
           <ul className="space-y-2 text-xs text-slate-700">
             {result.recommendations.map((rec, idx) => (
-              <li key={idx} className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-[#f8fafc] p-3">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#748a0d]" />
+              <li key={idx} className="flex items-start gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
                 <span>{rec}</span>
               </li>
             ))}
@@ -324,10 +330,10 @@ export function ScanResultView({ result }: { result: ScanResult }) {
       </div>
 
       {/* Feature Contributions Chart */}
-      <div className="saas-card rounded-2xl p-6">
+      <div className="pathio-surface rounded-3xl p-6">
         <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="text-sm font-semibold text-slate-900">Top Feature Contributions (SHAP Explainability)</h3>
-          <span className="text-xs text-slate-500">Dark navy = pushes toward phishing · Olive = pushes toward legitimate</span>
+          <span className="text-xs text-slate-500">Rose = pushes toward phishing · Sky = pushes toward legitimate</span>
         </div>
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
@@ -335,12 +341,12 @@ export function ScanResultView({ result }: { result: ScanResult }) {
               <XAxis type="number" stroke="#64748b" fontSize={11} />
               <YAxis dataKey="name" type="category" width={165} stroke="#334155" fontSize={11} />
               <Tooltip
-                contentStyle={{ backgroundColor: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "10px", fontSize: "12px" }}
+                contentStyle={{ backgroundColor: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "12px", fontSize: "12px" }}
                 formatter={(value: number) => [value.toFixed(4), "Contribution"]}
               />
-              <Bar dataKey="contribution" radius={[4, 4, 4, 4]}>
+              <Bar dataKey="contribution" radius={[6, 6, 6, 6]}>
                 {topContribs.map((entry, idx) => (
-                  <Cell key={idx} fill={entry.contribution >= 0 ? "#2e3b4e" : "#9ab012"} />
+                  <Cell key={idx} fill={entry.contribution >= 0 ? "#f43f5e" : "#0ea5e9"} />
                 ))}
               </Bar>
             </BarChart>
@@ -350,27 +356,27 @@ export function ScanResultView({ result }: { result: ScanResult }) {
 
       {/* Domain Info & Threat Intel */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="saas-card rounded-2xl p-6 space-y-4">
+        <div className="pathio-surface rounded-3xl p-6 space-y-4">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Globe className="h-4 w-4 text-[#2e3b4e]" />
+            <Globe className="h-4 w-4 text-sky-600" />
             Passive Domain &amp; TLS Analysis
           </h3>
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-3">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
               <p className="text-slate-500">Registered Domain</p>
               <p className="mt-0.5 break-all font-mono font-medium text-slate-900">{result.domain_info.registered_domain}</p>
             </div>
-            <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-3">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
               <p className="text-slate-500">DNS Status</p>
               <p className="mt-0.5 font-medium capitalize text-slate-900">{result.domain_info.dns_status}</p>
             </div>
-            <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-3">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
               <p className="flex items-center gap-1 text-slate-500">
                 <Lock className="h-3 w-3" /> TLS Certificate
               </p>
               <p className="mt-0.5 font-medium capitalize text-slate-900">{result.domain_info.tls_status}</p>
             </div>
-            <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-3">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
               <p className="text-slate-500">Issuer</p>
               <p className="mt-0.5 truncate font-medium text-slate-900">{result.domain_info.tls_issuer ?? "Unavailable"}</p>
             </div>
@@ -389,10 +395,10 @@ export function ScanResultView({ result }: { result: ScanResult }) {
           )}
         </div>
 
-        <div className="saas-card rounded-2xl p-6 space-y-3">
+        <div className="pathio-surface rounded-3xl p-6 space-y-3">
           <h3 className="text-sm font-semibold text-slate-900">Threat Intelligence Providers</h3>
           {result.threat_intel.map((ti, idx) => (
-            <div key={idx} className="rounded-xl border border-slate-100 bg-[#f8fafc] p-3.5">
+            <div key={idx} className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold capitalize text-slate-900">{ti.provider.replace(/_/g, " ")}</span>
                 <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase ${TI_STYLE[ti.match_status] ?? TI_STYLE.unavailable}`}>
@@ -407,8 +413,8 @@ export function ScanResultView({ result }: { result: ScanResult }) {
       </div>
 
       {/* Full Feature Table */}
-      <details className="saas-card rounded-2xl p-6">
-        <summary className="cursor-pointer text-xs font-semibold text-[#5e710a] hover:underline">
+      <details className="pathio-surface rounded-3xl p-6">
+        <summary className="cursor-pointer text-xs font-semibold text-sky-700 hover:underline">
           Inspect all {result.features.length} extracted lexical features
         </summary>
         <div className="mt-4 overflow-x-auto">
@@ -425,13 +431,13 @@ export function ScanResultView({ result }: { result: ScanResult }) {
               {result.features.map((f) => (
                 <tr key={f.name}>
                   <td className="py-2 pr-4 font-mono text-slate-800">{f.name}</td>
-                  <td className="py-2 pr-4 font-mono font-semibold text-slate-900">{f.value}</td>
+                  <td className="py-2 pr-4 font-mono font-semibold text-slate-950">{f.value}</td>
                   <td
                     className={`py-2 pr-4 font-mono ${
                       (f.contribution ?? 0) > 0.005
                         ? "text-rose-600"
                         : (f.contribution ?? 0) < -0.005
-                        ? "text-[#5e710a]"
+                        ? "text-sky-600"
                         : "text-slate-400"
                     }`}
                   >
@@ -446,7 +452,7 @@ export function ScanResultView({ result }: { result: ScanResult }) {
       </details>
 
       {/* Disclaimer */}
-      <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+      <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
         <p>{result.disclaimer}</p>
       </div>
