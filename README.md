@@ -433,11 +433,9 @@ npm run build
 
 ---
 
-## 🔒 Security & Limitations
+## 🔒 Security
 
-Security is a core component of Deception Scan.
-
-### Security Measures
+### Security is a core component of Deception Scan.
 
 - Submitted URLs are never actively browsed or executed.
 - SSRF protection is applied before passive DNS/TLS checks.
@@ -445,15 +443,6 @@ Security is a core component of Deception Scan.
 - API input validation is performed using Pydantic.
 - Rate limiting helps prevent excessive scanning requests.
 - Threat intelligence integrations handle provider errors gracefully.
-
-### Known Limitations
-
-- URL-based analysis cannot inspect webpage HTML or DOM content.
-- Client-side JavaScript redirects cannot be evaluated through lexical URL analysis.
-- Legitimate websites may occasionally be flagged as suspicious.
-- Sophisticated phishing URLs may evade detection.
-- External threat intelligence providers may be unavailable.
-- Benchmark performance does not guarantee equivalent real-world performance.
 
 ---
 
